@@ -293,7 +293,7 @@
     .kpi-icon-wrap.amber svg { stroke: var(--amber); }
 
     .kpi-value { font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.6px; line-height: 1.1; }
-    .kpi-sub   { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .kpi-sub   { display: none; }
 
     .kpi-delta {
       display: inline-flex; align-items: center; gap: 3px;
@@ -335,7 +335,7 @@
     .fin-badge-tag.yoy  { background: var(--green-soft); color: var(--green); }
 
     .fin-title { font-size: 10px; color: var(--muted); font-weight: 600; }
-    .fin-value { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.4px; margin-top: 2px; }
+    .fin-value { font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: 0; margin-top: 2px; }
     .fin-compare { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .fin-badge {
@@ -346,6 +346,7 @@
     .fin-badge.up   { background: var(--green-soft); color: var(--green); }
     .fin-badge.down { background: var(--red-soft);   color: var(--red); }
     .fin-badge.warn { background: var(--amber-soft);  color: var(--amber); }
+    .fin-badge.neutral { background: #eef3f6; color: #526579; }
 
     .branch-control-row { display:flex; flex:1 1 450px; align-items:flex-start; gap:20px; flex-wrap:wrap; margin:0; }
     .branch-filter-wrap { position:relative; flex:0 0 240px; }
@@ -359,7 +360,8 @@
     .branch-filter-option.all { font-weight:700; border-bottom:1px solid var(--line); }
     .branch-selection { flex:1 1 380px; min-width:0; }
     .branch-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-    .branch-chip { display:inline-flex; gap:6px; align-items:center; padding:6px 8px; border:1px solid #d4e6de; border-radius:5px; background:#f8fcfa; font-size:11px; font-weight:600; }
+    .branch-chip { display:inline-flex; max-width:100%; overflow-wrap:anywhere; gap:6px; align-items:center; padding:6px 8px; border:1px solid #d4e6de; border-radius:5px; background:#f8fcfa; font-size:11px; font-weight:600; }
+    .branch-chip-name { min-width:0; overflow-wrap:anywhere; }
     .branch-chip-status { padding:2px 6px; border-radius:10px; color:#00764f; background:#e5f8ed; font-size:10px; }
     .branch-chip-status.inactive { color:#8c6219; background:#fff4df; }
     .branch-more { padding:4px; background:transparent; border:0; color:#007c59; text-decoration:underline; font-weight:700; font-size:11px; cursor:pointer; }
@@ -407,7 +409,7 @@
     .supplier-period-info { position: relative; display: inline-flex; }
     .supplier-period-button { display: inline-grid; place-items: center; width: 15px; height: 15px; padding: 0; border: 1px solid #8497ac; border-radius: 50%; background: #fff; color: #667b94; font-size: 10px; font-weight: 700; line-height: 1; cursor: pointer; }
     .supplier-period-button:focus-visible { outline: 2px solid #007c59; outline-offset: 2px; }
-    .supplier-period-info .reporting-period { display: none; position: absolute; z-index: 8; left: 0; top: 18px; min-width: 190px; margin: 0; box-shadow: 0 5px 15px rgba(23,33,47,.15); }
+    .supplier-period-info .reporting-period { display: none; position: absolute; z-index: 8; left: 0; top: 18px; min-width: 190px; margin: 0; border-left: 0; background: #111827; color: #fff; box-shadow: 0 5px 15px rgba(23,33,47,.2); }
     .supplier-period-info:hover .reporting-period, .supplier-period-info:focus-within .reporting-period { display: block; }
 
     /* Interactive Pill Switchers */
@@ -554,6 +556,9 @@
     @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
     @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
 
+    .drawer[hidden], .drawer-overlay[hidden] { display: none; }
+    #branchDrawerList { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .branch-drawer-values { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .drawer-hdr {
       padding: 18px 22px; border-bottom: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between;
@@ -726,6 +731,12 @@
     .segmented-button:hover:not(.active) { background: var(--green-soft); }
     .segmented-button.active { background: var(--green); color: #fff; }
     .dashboard-demo-note { color: #667085; font-size: 12px; }
+    .financial-branch-scope { margin-left: 10px; font-size: 11px; font-weight: 600; color: #526579; }
+    .fin-compare, .fin-explanation { display: none; }
+    .fin-card.fc-yoy { overflow: visible; }
+    .yoy-value-info { position: relative; width: fit-content; outline-offset: 3px; }
+    .yoy-value-tooltip { display: none; position: absolute; left: 0; top: calc(100% + 5px); z-index: 10; width: max-content; max-width: 260px; padding: 7px 10px; border-radius: 4px; background: #111827; color: #fff; box-shadow: 0 5px 15px rgba(23,33,47,.2); font: 600 12px/1.4 "Segoe UI", Arial, sans-serif; }
+    .yoy-value-info:hover .yoy-value-tooltip, .yoy-value-info:focus-within .yoy-value-tooltip { display: block; }
     .fin-explanation { margin: 4px 0; font-size: 11px; line-height: 1.35; color: #526579; }
     @media (max-width: 1450px) {
       .topbar:has(.account-menu) { grid-template-columns: auto minmax(0,1fr) auto; }
@@ -762,35 +773,8 @@
           </div>
         </div>
       </nav>
-  <div class="topbar-right">
-    <!-- Live Last Updated Badge -->
-    <div class="last-updated-pill" title="Reporting date">
-      <div class="last-updated-dot"></div>
-      <span id="lastUpdatedText">Data as of 30 November 2026</span>
-    </div>
-
-    <!-- Refresh Action Button -->
-    <button class="topbar-icon-btn" onclick="handleRefresh()" title="Refresh Dashboard Feed">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-    </button>
-
-    <!-- Notification Bell -->
-    <div class="notif-bell-wrap">
-      <button class="topbar-icon-btn notif-bell-btn" onclick="toggleNotif()" title="Notifications">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span class="notif-badge" id="notifBadge" hidden>0</span>
-      </button>
-      <div class="notif-dropdown" id="notifDropdown" hidden>
-        <div class="notif-header">
-          <h3>Notifications</h3>
-          <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
-        </div>
-        <div class="notif-list"><div class="notif-item">No notifications available.</div></div>
-      </div>
-    </div>
-  </div>
       <div class="account-menu">
-        <button class="profile-button" type="button" aria-haspopup="true" aria-expanded="false">HI, dummy1</button>
+        <button class="profile-button" type="button" aria-haspopup="true" aria-expanded="false">HI, Head</button>
         <div class="account-dropdown" role="menu">
           <button class="account-menu-item" type="button" role="menuitem">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -848,11 +832,7 @@
 
     <!-- KPI 1: Group Savings Today -->
     <div class="kpi-card c-green">
-      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="savings" aria-label="Show Group Savings by branch" aria-expanded="false" aria-controls="breakdown-savings">⋯</button>
-      <div class="branch-activity-popover" id="breakdown-savings" data-breakdown-panel="savings" role="dialog" aria-labelledby="breakdown-title-savings" hidden>
-        <div class="branch-activity-header"><div><strong id="breakdown-title-savings">Group Savings by Branch</strong><div class="branch-activity-period" data-breakdown-period></div></div><button type="button" data-breakdown-close aria-label="Close branch breakdown">×</button></div>
-        <p class="branch-activity-help" data-breakdown-help></p><div data-breakdown-list></div>
-      </div>
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="savings" aria-label="Show Group Savings by branch" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
       <div class="kpi-top-meta">
         <div><span class="kpi-label">Group Savings</span></div>
         <div class="kpi-icon-wrap green">
@@ -866,11 +846,7 @@
 
     <!-- KPI 2: Orders Today -->
     <div class="kpi-card c-teal">
-      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="orders" aria-label="Show Orders Placed by branch" aria-expanded="false" aria-controls="breakdown-orders">⋯</button>
-      <div class="branch-activity-popover" id="breakdown-orders" data-breakdown-panel="orders" role="dialog" aria-labelledby="breakdown-title-orders" hidden>
-        <div class="branch-activity-header"><div><strong id="breakdown-title-orders">Orders Placed by Branch</strong><div class="branch-activity-period" data-breakdown-period></div></div><button type="button" data-breakdown-close aria-label="Close branch breakdown">×</button></div>
-        <p class="branch-activity-help" data-breakdown-help></p><div data-breakdown-list></div>
-      </div>
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="orders" aria-label="Show Orders Placed by branch" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
       <div class="kpi-top-meta">
         <div><span class="kpi-label">Orders Placed</span></div>
         <div class="kpi-icon-wrap teal">
@@ -884,13 +860,9 @@
 
     <!-- KPI 3: Active Branches -->
     <div class="kpi-card c-amber branch-activity-card">
-      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="activity" aria-label="Show Branches with Orders by branch" aria-expanded="false" aria-controls="breakdown-activity">⋯</button>
-      <div class="branch-activity-popover" id="breakdown-activity" data-breakdown-panel="activity" role="dialog" aria-labelledby="breakdown-title-activity" hidden>
-        <div class="branch-activity-header"><div><strong id="breakdown-title-activity">Branches with Orders by Branch</strong><div class="branch-activity-period" data-breakdown-period></div></div><button type="button" data-breakdown-close aria-label="Close branch breakdown">×</button></div>
-        <p class="branch-activity-help" data-breakdown-help></p><div data-breakdown-list></div>
-      </div>
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="activity" aria-label="Show branch status" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
       <div class="kpi-top-meta">
-        <div><span class="kpi-label">Branches with Orders</span></div>
+        <div><span class="kpi-label">Branch Status</span></div>
         <div class="kpi-icon-wrap amber">
           <img class="uploaded-kpi-icon" src="icon/branches-with-orders-icon.svg" alt="" />
         </div>
@@ -902,11 +874,7 @@
 
     <!-- KPI 4: Supplier Order Success Rate -->
     <div class="kpi-card c-teal">
-      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="success" aria-label="Show Supplier Order Success Rate by branch" aria-expanded="false" aria-controls="breakdown-success">⋯</button>
-      <div class="branch-activity-popover" id="breakdown-success" data-breakdown-panel="success" role="dialog" aria-labelledby="breakdown-title-success" hidden>
-        <div class="branch-activity-header"><div><strong id="breakdown-title-success">Supplier Order Success Rate by Branch</strong><div class="branch-activity-period" data-breakdown-period></div></div><button type="button" data-breakdown-close aria-label="Close branch breakdown">×</button></div>
-        <p class="branch-activity-help" data-breakdown-help></p><div data-breakdown-list></div>
-      </div>
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="success" aria-label="Show Supplier Order Success Rate by branch" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
       <div class="kpi-top-meta">
         <div><span class="kpi-label">Supplier Order Success Rate</span></div>
         <div class="kpi-icon-wrap teal supplier-success">
@@ -988,7 +956,7 @@
   <div class="fin-section-wrap">
     <div class="fin-hdr">
       <div class="fin-hdr-title">
-        <span>Financial Overview</span>
+        <span>Financial Overview</span><span class="financial-branch-scope">All branches · purchasing spend and order line items</span>
       </div>
     </div>
     <div class="fin-strip">
@@ -999,7 +967,7 @@
           <span class="fin-badge-tag mtd">Month to Date (MTD)</span>
           <span class="fin-title">October 2026</span>
         </div>
-        <div class="fin-value">£84,620</div><p class="fin-explanation">Total purchasing spend for the current month.</p>
+        <div class="fin-value">£84,620</div><p class="fin-explanation">Purchasing spend</p>
         <div class="fin-compare">From 13 branches</div>
         <div class="fin-badge up">&#9650; +6.2% vs Sep 2026 (£79,680)</div>
       </div>
@@ -1009,8 +977,8 @@
           <span class="fin-badge-tag ytd">Year to Date (YTD)</span>
           <span class="fin-title">Jan – Nov 2026</span>
         </div>
-        <div class="fin-value">£842,400</div><p class="fin-explanation">Total purchasing spend from the start of the year.</p>
-        <div class="fin-compare">Compared with the same period last year</div>
+        <div class="fin-value">£842,400</div><p class="fin-explanation">Purchasing spend</p>
+        <div class="fin-compare"></div>
         <div class="fin-badge up">&#9650; +8.4% vs last year</div>
       </div>
 
@@ -1019,9 +987,9 @@
           <span class="fin-badge-tag lytd">Last Year to Date (LYTD)</span>
           <span class="fin-title">Jan – Nov 2025</span>
         </div>
-        <div class="fin-value">£777,300</div><p class="fin-explanation" hidden></p>
+        <div class="fin-value">£777,300</div><p class="fin-explanation">Purchasing spend</p>
         <div class="fin-compare">Full Year 2025 spend: £852,300</div>
-        <div class="fin-badge warn">&#8212; Baseline prior year</div>
+        <div class="fin-badge warn">&#8212; Baseline last year</div>
       </div>
 
       <div class="fin-card fc-yoy">
@@ -1029,7 +997,7 @@
           <span class="fin-badge-tag yoy">Year-over-Year Line Item Growth (YoY)</span>
           <span class="fin-title">2026 vs 2025</span>
         </div>
-        <div class="fin-value">+8.4%</div><p class="fin-explanation" hidden></p>
+        <div class="yoy-value-info" tabindex="0" aria-describedby="yoyValueTooltip"><div class="fin-value">+8.4%</div><span class="yoy-value-tooltip" id="yoyValueTooltip" role="tooltip"></span></div><p class="fin-explanation" hidden></p>
         <div class="fin-compare">+12,450 line items ordered vs 2025</div>
         <div class="fin-badge up">&#9650; Dispensing volume increase</div>
       </div>
@@ -1038,12 +1006,18 @@
   </div>
 
 </main>
+<div class="drawer-overlay" id="branchDrawerOverlay" hidden></div>
+<aside class="drawer" id="branchDetailsDrawer" role="dialog" aria-modal="true" aria-labelledby="branchDrawerTitle" hidden>
+  <div class="drawer-hdr"><div><div class="drawer-title" id="branchDrawerTitle">Branch Activity</div><div class="drawer-sub" id="branchDrawerPeriod"></div></div><button class="drawer-close" id="branchDrawerClose" type="button" aria-label="Close branch activity">×</button></div>
+  <div class="drawer-body"><p class="branch-activity-help" id="branchDrawerHelp"></p><div id="branchDrawerList"></div></div>
+</aside>
 
 <footer class="site-footer">&copy; 2019-2026 Cascade Plus. All rights reserved. Powered by LuxshTech.</footer>
 <div class="toast-wrap" id="toastWrap"></div>
 <script src="account-menu.js"></script>
 <script src="head-office-excel-data.js"></script>
 <script src="group-trend-data.js"></script>
+<script src="head-office-demo-branches.js"></script>
 <script>
   // Company names and account IDs are taken from the supplied workbook.
   const branches = window.CASCADE_EXCEL_ORDERS.clients.map(([name, account], i) => ({
@@ -1292,7 +1266,7 @@
       title: 'Group Spend Trend — Monthly (Jan–Oct 2026 YTD)',
       sub: 'Cumulative monthly spend run-rate vs FY2025 actuals',
       currLabel: 'FY2026 Monthly Actuals',
-      prevLabel: 'FY2025 Prior Year',
+      prevLabel: 'FY2025 Last Year',
       svg: `
         <line x1="0" y1="35" x2="700" y2="35" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
         <line x1="0" y1="85" x2="700" y2="85" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
@@ -1352,42 +1326,6 @@
     document.getElementById('drawer').hidden = true;
     document.getElementById('drawerOverlay').hidden = true;
   }
-
-  /* ====== Topbar Actions ====== */
-  let notifOpen = false;
-  function toggleNotif() {
-    notifOpen = !notifOpen;
-    document.getElementById('notifDropdown').hidden = !notifOpen;
-
-  }
-
-  function markAllRead() {
-    document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
-    document.getElementById('notifBadge').hidden = true;
-    notifOpen = false;
-    document.getElementById('notifDropdown').hidden = true;
-    showToast('All notifications marked as read');
-  }
-
-  function markRead(el) {
-    el.classList.remove('unread');
-    const count = document.querySelectorAll('.notif-item.unread').length;
-    const badge = document.getElementById('notifBadge');
-    if (count === 0) badge.hidden = true; else badge.textContent = count;
-  }
-
-  function handleRefresh() {
-    const dates = window.CASCADE_TREND_DATA.rows.map(row => row[0]).filter(date => date.startsWith("2026-08-"));
-    const now = new Date(dates.sort().at(-1) + "T12:00:00");
-    document.getElementById('lastUpdatedText').textContent =
-      'Reporting through ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    showToast('Dashboard view refreshed.');
-  }
-  document.addEventListener('click', (e) => {
-    if (notifOpen && !e.target.closest('.notif-bell-wrap')) { notifOpen = false; document.getElementById('notifDropdown').hidden = true; }
-
-    if (!e.target.closest('.global-search-wrap')) { const dropdown = document.getElementById('searchResultsDropdown'); if (dropdown) dropdown.hidden = true; }
-  });
 
   function showToast(msg) {
     const wrap = document.getElementById('toastWrap');

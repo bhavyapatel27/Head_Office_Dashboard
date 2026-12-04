@@ -1048,6 +1048,11 @@ input:focus {
   color: #000;
 }
 
+.net-dt-info { position: relative; display: inline-flex; text-transform: none; }
+.net-dt-info-button { display: inline-grid; place-items: center; width: 15px; height: 15px; padding: 0; border: 1px solid #8497ac; border-radius: 50%; background: #fff; color: #667b94; font: 700 10px/1 "Segoe UI", Arial, sans-serif; cursor: pointer; }
+.net-dt-info-button:focus-visible { outline: 2px solid #007c59; outline-offset: 2px; }
+.net-dt-info-tooltip { display: none; position: absolute; z-index: 20; top: 19px; left: 0; width: 260px; padding: 7px 10px; border-left: 3px solid #00815f; border-radius: 3px; background: #e7f7ef; box-shadow: 0 5px 15px rgba(23,33,47,.15); color: #006c4c; font: 600 12px/1.4 "Segoe UI", Arial, sans-serif; text-align: left; }
+.net-dt-info:hover .net-dt-info-tooltip, .net-dt-info:focus-within .net-dt-info-tooltip { display: block; }
 .net-dt-value {
   cursor: help;
 }

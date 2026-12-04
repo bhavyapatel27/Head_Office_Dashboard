@@ -1262,7 +1262,7 @@ function renderBasket() {
         <span class="numeric-col">${columnSortButtonTemplate("quantity", "Quantity")}</span>
         <span class="net-dt-header numeric-col">
           Net DT
-          <span class="info-icon" title="Calculated on the basis of the Discount deduction rates by DHSC" aria-label="Calculated on the basis of the Discount deduction rates by DHSC" tabindex="0">i</span>
+          <span class="net-dt-info"><button class="net-dt-info-button" type="button" aria-label="About Net DT" aria-describedby="net-dt-info-tooltip">i</button><span class="net-dt-info-tooltip" id="net-dt-info-tooltip" role="tooltip">Calculated using the discount deduction rates set by the Department of Health and Social Care (DHSC).</span></span>
         </span>
         <span class="numeric-col">${columnSortButtonTemplate("dt", "DT")}</span>
         <span class="selected-supplier-col">Selected Supplier</span>
@@ -1387,7 +1387,7 @@ function productCardTemplate(product, showBestPriceColumn) {
       </div>
       <span>${product.pip}</span>
       <span class="numeric-col">${product.quantity}</span>
-      <span class="net-dt-value numeric-col" title="Calculated on the basis of the Discount deduction rates by DHSC">${formatTariff(netDtValue(product))}</span>
+      <span class="net-dt-value numeric-col" title="Calculated using the discount deduction rates set by the Department of Health and Social Care (DHSC).">${formatTariff(netDtValue(product))}</span>
       <span class="numeric-col">${dtValueTemplate(product)}</span>
       <span class="selected-supplier-col">${selectedSupplierText}</span>
       <span class="numeric-col">${formatCurrency(price)}</span>

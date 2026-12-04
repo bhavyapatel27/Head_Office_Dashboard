@@ -5,8 +5,9 @@
   const comparison = { daily: "yesterday", weekly: "last week", monthly: "last month" };
   let selectedPeriod = "daily";
   let branchQuery = "";
+  let drawerType = "activity";
   const selectedBranches = new Set(branches.map(branch => branch.id));
-  let showAllSelectedBranches = false;
+
 
   const supplierMode = "profit";
   let chartSummary = "";
@@ -21,7 +22,6 @@
   const [referenceYear, referenceMonth, referenceDay] = reviewReferenceDate.split("-").map(Number);
   const reportingDate = new Date(referenceYear, referenceMonth - 1, referenceDay);
   const today = new Date(reportingDate.getFullYear(), reportingDate.getMonth(), reportingDate.getDate());
-  document.getElementById("lastUpdatedText").textContent = "Reporting through " + today.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   function rangeFor(period) {
     const start = new Date(today);
     if (period === "weekly") start.setDate(start.getDate() - (start.getDay() + 6) % 7);
@@ -116,14 +116,14 @@
     const eligibleLines = total("eligibleLines"), outOfStockLines = total("outOfStockLines");
     const successRate = supplierSuccessRate(eligibleLines, outOfStockLines);
     const previousRate = supplierSuccessRate(previousEligible, previousOutOfStock);
-    setCard(cards[0], formatMoney(savings), `Savings across ${active} branches ${names[selectedPeriod]}`,
+    setCard(cards[0], formatMoney(savings), `Savings across ${active} ${active === 1 ? "branch" : "branches"} ${names[selectedPeriod]}`,
       savingChange === null ? "Comparison unavailable" : `${Number(savingChange) >= 0 ? "+" : ""}${savingChange}% vs ${comparison[selectedPeriod]}`,
       savingChange !== null && Number(savingChange) < 0 ? "down" : "up");
     setCard(cards[1], orders.toLocaleString("en-GB"),
-      `Across ${active} branches with recorded orders ${names[selectedPeriod]}`,
+      `Across ${active} ${active === 1 ? "branch" : "branches"} with recorded orders ${names[selectedPeriod]}`,
       "", "warn");
     setCard(cards[2], `${active} / ${rows.length}`,
-      `${inactive} branches have no recorded orders ${names[selectedPeriod]}`, "", "warn");
+      `${inactive} ${inactive === 1 ? "branch has" : "branches have"} no recorded orders ${names[selectedPeriod]}`, "", "warn");
     const difference = successRate !== null && previousRate ? (successRate - previousRate) * 100 / previousRate : null;
     setCard(cards[3], successRate === null ? "Unavailable" : `${successRate.toFixed(1)}%`,
       eligibleLines ? `${outOfStockLines} out-of-stock of ${eligibleLines} eligible lines ${names[selectedPeriod]}` : "No eligible order lines",
@@ -481,28 +481,22 @@
     selectAll.indeterminate = selectedBranches.size > 0 && !complete;
     selectAll.addEventListener("change", () => { selectedBranches.clear(); if (selectAll.checked) branches.forEach(branch => selectedBranches.add(branch.id)); refreshBranchSelection(); });
     options.querySelectorAll("[data-select-branch]").forEach(box => box.addEventListener("change", () => { if (box.checked) selectedBranches.add(box.dataset.selectBranch); else selectedBranches.delete(box.dataset.selectBranch); refreshBranchSelection(); }));
-    const chips = document.getElementById("branchChips"), displayRows = showAllSelectedBranches ? rows : rows.slice(0, 3);
-    chips.innerHTML = rows.length ? displayRows.map(row => `<span class="branch-chip">${escapeHtml(row.name)}<span class="branch-chip-status ${row.orders ? "" : "inactive"}">${row.orders ? "Active" : "Inactive"}</span></span>`).join("") + (rows.length > 3 ? `<button type="button" class="branch-more" id="branchMore" aria-expanded="${showAllSelectedBranches}">${showAllSelectedBranches ? "Show less" : `+${rows.length - 3} more`}</button>` : "") : '<span class="branch-activity-empty">Select a branch to view its figures.</span>';
-    const more = document.getElementById("branchMore"); if (more) more.addEventListener("click", () => { showAllSelectedBranches = !showAllSelectedBranches; renderBranchControls(); document.getElementById("branchMore")?.focus(); });
-    const help = {
-      savings: "Savings for each selected branch.",
-      orders: "Orders placed by each selected branch.",
-      activity: "Active means the branch placed at least one order in the selected period.",
-      success: "Based on eligible order lines; unavailable when there are none."
-    };
-    document.querySelectorAll("[data-breakdown-panel]").forEach(panel => {
-      const type = panel.dataset.breakdownPanel;
-      panel.querySelector("[data-breakdown-period]").textContent = `Selected branches · ${periodDescription(selectedPeriod)}`;
-      panel.querySelector("[data-breakdown-help]").textContent = help[type];
-      panel.querySelector("[data-breakdown-list]").innerHTML = rows.length ? rows.map(row => {
-        let value;
-        if (type === "savings") value = `<strong>${formatMoney(row.savings)}</strong>`;
-        else if (type === "orders") value = `<strong>${row.orders.toLocaleString("en-GB")} ${row.orders === 1 ? "order" : "orders"}</strong>`;
-        else if (type === "success") value = `<strong>${row.txRate === null ? "Unavailable" : row.txRate.toFixed(1) + "%"}</strong>`;
-        else value = `<span class="branch-chip-status ${row.orders ? "" : "inactive"}">${row.orders ? "Active" : "Inactive"}</span>`;
-        return `<div class="branch-activity-row"><span>${escapeHtml(row.name)}</span>${value}</div>`;
-      }).join("") : '<div class="branch-activity-empty">No branches selected.</div>';
-    });
+    const chips = document.getElementById("branchChips"), displayRows = rows.slice(0, 4);
+    chips.innerHTML = rows.length ? displayRows.map(row => `<span class="branch-chip"><span class="branch-chip-name">${escapeHtml(row.name)}</span><span class="branch-chip-status ${row.orders ? "" : "inactive"}">${row.orders ? "Active" : "Inactive"}</span></span>`).join("") + (rows.length > 4 ? '<button type="button" class="branch-more" id="branchMore" aria-haspopup="dialog" aria-controls="branchDetailsDrawer">View More</button>' : "") : '<span class="branch-activity-empty">Select a branch to view its figures.</span>';
+    const more = document.getElementById("branchMore"); if (more) more.addEventListener("click", () => openBranchDrawer(more));
+    const titles = { activity: "Branch Activity", savings: "Group Savings by Branch", orders: "Orders Placed by Branch", success: "Supplier Order Success Rate by Branch" };
+    const help = { activity: "Active means the branch placed at least one order in the selected period.", savings: "Savings for each selected branch.", orders: "Orders placed by each selected branch.", success: "Based on supplier responses for eligible order lines." };
+    document.getElementById("branchDrawerTitle").textContent = titles[drawerType];
+    document.getElementById("branchDrawerPeriod").textContent = `Selected branches · ${periodDescription(selectedPeriod)}`;
+    document.getElementById("branchDrawerHelp").textContent = help[drawerType];
+    document.getElementById("branchDrawerList").innerHTML = rows.length ? rows.map(row => {
+      let value;
+      if (drawerType === "savings") value = `<strong>${formatMoney(row.savings)}</strong>`;
+      else if (drawerType === "orders") value = `<strong>${row.orders.toLocaleString("en-GB")} ${row.orders === 1 ? "order" : "orders"}</strong>`;
+      else if (drawerType === "success") value = `<strong>${row.txRate === null ? "Unavailable" : row.txRate.toFixed(1) + "%"}</strong>`;
+      else value = `<span class="branch-chip-status ${row.orders ? "" : "inactive"}">${row.orders ? "Active" : "Inactive"}</span>`;
+      return `<div class="branch-activity-row"><span>${escapeHtml(row.name)}</span>${value}</div>`;
+    }).join("") : '<div class="branch-activity-empty">No branches selected.</div>';
   }
   function refreshBranchSelection() {
     updateCards(selectedRows(demoSnapshot(selectedPeriod)));
@@ -513,24 +507,31 @@
     renderSuppliers();
   }
   const filterButton = document.getElementById("branchFilterButton"), optionsPanel = document.getElementById("branchFilterOptions");
+  const drawer = document.getElementById("branchDetailsDrawer"), drawerOverlay = document.getElementById("branchDrawerOverlay"), drawerClose = document.getElementById("branchDrawerClose");
   const breakdownButtons = [...document.querySelectorAll("[data-breakdown-trigger]")];
-  function closeBreakdowns(restoreFocus = false) {
-    const open = breakdownButtons.find(button => button.getAttribute("aria-expanded") === "true");
-    breakdownButtons.forEach(button => { document.getElementById(button.getAttribute("aria-controls")).hidden = true; button.setAttribute("aria-expanded", "false"); });
-    if (restoreFocus && open) open.focus();
+  let drawerOrigin = null;
+  function openBranchDrawer(origin, type = "activity") {
+    optionsPanel.hidden = true; filterButton.setAttribute("aria-expanded", "false");
+    drawerType = type; drawerOrigin = origin; renderBranchControls();
+    drawer.hidden = false; drawerOverlay.hidden = false;
+    breakdownButtons.forEach(button => button.setAttribute("aria-expanded", String(button === origin)));
+    drawerClose.focus();
   }
-  filterButton.addEventListener("click", () => { const opening = optionsPanel.hidden; optionsPanel.hidden = !opening; filterButton.setAttribute("aria-expanded", String(opening)); if (opening) closeBreakdowns(); });
-  breakdownButtons.forEach(button => button.addEventListener("click", () => {
-    const panel = document.getElementById(button.getAttribute("aria-controls")), opening = panel.hidden;
-    closeBreakdowns(); optionsPanel.hidden = true; filterButton.setAttribute("aria-expanded", "false");
-    if (opening) { panel.hidden = false; button.setAttribute("aria-expanded", "true"); }
-  }));
-  document.querySelectorAll("[data-breakdown-close]").forEach(button => button.addEventListener("click", () => closeBreakdowns(true)));
-  document.addEventListener("click", event => {
-    if (!document.getElementById("branchFilterWrap").contains(event.target)) { optionsPanel.hidden = true; filterButton.setAttribute("aria-expanded", "false"); }
-    if (!event.target.closest("[data-breakdown-panel]") && !event.target.closest("[data-breakdown-trigger]")) closeBreakdowns();
+  function closeBranchDrawer() {
+    drawer.hidden = true; drawerOverlay.hidden = true;
+    breakdownButtons.forEach(button => button.setAttribute("aria-expanded", "false"));
+    if (drawerOrigin && drawerOrigin.isConnected) drawerOrigin.focus();
+    else if (drawerOrigin && drawerOrigin.id === "branchMore") document.getElementById("branchMore")?.focus();
+    drawerOrigin = null;
+  }
+  filterButton.addEventListener("click", () => { const opening = optionsPanel.hidden; optionsPanel.hidden = !opening; filterButton.setAttribute("aria-expanded", String(opening)); });
+  breakdownButtons.forEach(button => button.addEventListener("click", () => openBranchDrawer(button, button.dataset.breakdownTrigger)));
+  drawerClose.addEventListener("click", closeBranchDrawer); drawerOverlay.addEventListener("click", closeBranchDrawer);
+  document.addEventListener("click", event => { if (!document.getElementById("branchFilterWrap").contains(event.target)) { optionsPanel.hidden = true; filterButton.setAttribute("aria-expanded", "false"); } });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") { if (!drawer.hidden) closeBranchDrawer(); optionsPanel.hidden = true; filterButton.setAttribute("aria-expanded", "false"); }
+    else if (event.key === "Tab" && !drawer.hidden) { event.preventDefault(); drawerClose.focus(); }
   });
-  document.addEventListener("keydown", event => { if (event.key === "Escape") { closeBreakdowns(true); optionsPanel.hidden = true; filterButton.setAttribute("aria-expanded", "false"); } });
   const mtdCard = document.querySelector(".fin-card:not(.fc-ytd):not(.fc-lytd):not(.fc-yoy)");
   const monthlyRows = demoSnapshot("monthly"), monthlySpend = monthlyRows.reduce((sum, row) => sum + row.spend, 0);
   const priorStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
@@ -539,9 +540,9 @@
   const priorSpend = demoSnapshot("monthly", { start: priorStart, end: priorEnd }).reduce((sum, row) => sum + row.spend, 0);
   mtdCard.querySelector(".fin-title").textContent = formatDateRange(new Date(today.getFullYear(), today.getMonth(), 1), today);
   mtdCard.querySelector(".fin-value").textContent = formatMoney(monthlySpend);
-  mtdCard.querySelector(".fin-compare").textContent = "Across all branches with spend";
+  mtdCard.querySelector(".fin-compare").textContent = "";
   const mtdBadge = mtdCard.querySelector(".fin-badge");
-  if (priorSpend) { const change = (monthlySpend - priorSpend) * 100 / priorSpend; mtdBadge.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(1)}% vs last month (${formatMoney(priorSpend)})`; mtdBadge.className = `fin-badge ${change >= 0 ? "up" : "down"}`; }
+  if (priorSpend) { const change = (monthlySpend - priorSpend) * 100 / priorSpend; mtdBadge.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(1)}% vs last month`; mtdBadge.className = `fin-badge ${change >= 0 ? "up" : "down"}`; }
   else { mtdBadge.textContent = "Comparison unavailable"; mtdBadge.className = "fin-badge warn"; }
   const yearStart = new Date(today.getFullYear(), 0, 1);
   const lastYearStart = new Date(today.getFullYear() - 1, 0, 1);
@@ -568,7 +569,7 @@
   yoyBadge.textContent = lastYearItems ? (currentItems >= lastYearItems ? "Dispensing volume increase" : "Dispensing volume decrease") : "Comparison unavailable";
   yoyBadge.className = `fin-badge ${!lastYearItems ? "warn" : currentItems >= lastYearItems ? "up" : "down"}`;
   const ytdBadge = document.querySelector(".fin-card.fc-ytd .fin-badge");
-  if (lytd) { const change = (ytd - lytd) * 100 / lytd; ytdBadge.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(1)}% vs prior year (${formatMoney(lytd)})`; ytdBadge.className = `fin-badge ${change >= 0 ? "up" : "down"}`; }
+  if (lytd) { const change = (ytd - lytd) * 100 / lytd; ytdBadge.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(1)}% vs last year`; ytdBadge.className = `fin-badge ${change >= 0 ? "up" : "down"}`; }
   else { ytdBadge.textContent = "Comparison unavailable"; ytdBadge.className = "fin-badge warn"; }
   // The workbook begins in October 2025. Where the prior year is incomplete,
   // use explicitly identified representative values for this review wireframe.
@@ -578,23 +579,24 @@
     const lytdBadge = lytdCard.querySelector(".fin-badge");
     lytdCard.querySelector(".fin-value").textContent = formatMoney(estimatedPriorSpend);
     lytdCard.querySelector(".fin-compare").textContent = "";
-    lytdBadge.textContent = ""; lytdBadge.className = "fin-badge warn";
+    lytdBadge.textContent = "Spend last year"; lytdBadge.className = "fin-badge neutral";
     if (estimatedPriorSpend) {
       const change = (ytd - estimatedPriorSpend) * 100 / estimatedPriorSpend;
-      ytdBadge.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(1)}% vs prior year (${formatMoney(estimatedPriorSpend)})`;
+      ytdBadge.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(1)}% vs last year`;
       ytdBadge.className = `fin-badge ${change >= 0 ? "up" : "down"}`;
     } else { ytdBadge.textContent = "Comparison unavailable"; ytdBadge.className = "fin-badge warn"; }
     if (estimatedPriorItems) {
       const change = (currentItems - estimatedPriorItems) * 100 / estimatedPriorItems;
       yoyCard.querySelector(".fin-value").textContent = `${change >= 0 ? "+" : ""}${change.toFixed(1)}%`;
-      yoyCard.querySelector(".fin-compare").textContent = `${currentItems >= estimatedPriorItems ? "+" : ""}${(currentItems - estimatedPriorItems).toLocaleString("en-GB")} line items vs prior year`;
-      yoyBadge.textContent = ""; yoyBadge.className = "fin-badge warn";
+      yoyCard.querySelector(".fin-compare").textContent = `${currentItems >= estimatedPriorItems ? "+" : ""}${(currentItems - estimatedPriorItems).toLocaleString("en-GB")} line items vs last year`;
+      yoyBadge.textContent = "Change in order line items"; yoyBadge.className = "fin-badge neutral";
     } else {
       yoyCard.querySelector(".fin-value").textContent = "Unavailable";
       yoyCard.querySelector(".fin-compare").textContent = "No current-year line items";
       yoyBadge.textContent = "Comparison unavailable"; yoyBadge.className = "fin-badge warn";
     }
   }
+  document.getElementById("yoyValueTooltip").textContent = yoyCard.querySelector(".fin-compare").textContent;
   // Keep card values aligned when a longer heading wraps at narrower widths.
   function alignKpiHeadings() {
     const row = document.querySelector(".kpi-row");
