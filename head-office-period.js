@@ -109,6 +109,14 @@
       previousEnd = new Date(periodRange.end); previousEnd.setDate(previousEnd.getDate() - offset);
     }
     const previous = selectedRows(demoSnapshot(selectedPeriod, { start: previousStart, end: previousEnd }));
+    const previousOrders = previous.reduce((sum, row) => sum + row.orders, 0);
+    const previousActive = previous.filter(row => row.orders > 0).length;
+    const changeFrom = (current, prior) => prior > 0 ? (current - prior) * 100 / prior : null;
+    const orderChange = changeFrom(orders, previousOrders), activeChange = changeFrom(active, previousActive);
+    const changeLabel = value => value === null ? "Comparison unavailable" : `${value >= 0 ? "+" : ""}${value.toFixed(1)}% vs ${comparison[selectedPeriod]}`;
+    const changeStyle = value => value === null ? "warn" : value < 0 ? "down" : "up";
+    cards[1].querySelector(".kpi-delta").title = "Change in the number of orders placed.";
+    cards[2].querySelector(".kpi-delta").title = "Change in the number of branches with orders.";
     const previousSavings = previous.reduce((sum, row) => sum + row.savings, 0);
     const previousEligible = previous.reduce((sum, row) => sum + row.eligibleLines, 0);
     const previousOutOfStock = previous.reduce((sum, row) => sum + row.outOfStockLines, 0);
@@ -121,9 +129,9 @@
       savingChange !== null && Number(savingChange) < 0 ? "down" : "up");
     setCard(cards[1], orders.toLocaleString("en-GB"),
       `Across ${active} ${active === 1 ? "branch" : "branches"} with recorded orders ${names[selectedPeriod]}`,
-      "", "warn");
+      changeLabel(orderChange), changeStyle(orderChange));
     setCard(cards[2], `${active} / ${rows.length}`,
-      `${inactive} ${inactive === 1 ? "branch has" : "branches have"} no recorded orders ${names[selectedPeriod]}`, "", "warn");
+      `${inactive} ${inactive === 1 ? "branch has" : "branches have"} no recorded orders ${names[selectedPeriod]}`, changeLabel(activeChange), changeStyle(activeChange));
     const difference = successRate !== null && previousRate ? (successRate - previousRate) * 100 / previousRate : null;
     setCard(cards[3], successRate === null ? "Unavailable" : `${successRate.toFixed(1)}%`,
       eligibleLines ? `${outOfStockLines} out-of-stock of ${eligibleLines} eligible lines ${names[selectedPeriod]}` : "No eligible order lines",

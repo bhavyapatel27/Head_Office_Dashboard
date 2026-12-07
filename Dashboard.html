@@ -352,12 +352,12 @@
     .branch-filter-wrap { position:relative; flex:0 0 240px; }
     .branch-control-label { color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:6px; }
     .branch-filter-button { width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; color:var(--ink); border:1px solid var(--line); border-radius:5px; background:#fff; cursor:pointer; font:inherit; font-size:12px; font-weight:700; }
-    .branch-filter-options { position:absolute; top:100%; left:0; z-index:15; width:min(420px,90vw); max-height:280px; overflow:auto; padding:6px; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(20,32,48,.18); }
+    .branch-filter-options { position:absolute; top:100%; left:0; z-index:15; width:min(420px,90vw); max-height:280px; overflow:auto; padding:0 6px 6px; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(20,32,48,.18); }
     .branch-filter-options[hidden], .branch-activity-popover[hidden] { display:none; }
     .branch-filter-option { display:flex; justify-content:flex-start; align-items:center; gap:10px; padding:9px 10px; text-align:left; line-height:1.4; font-size:12px; cursor:pointer; border-radius:4px; }
     .branch-filter-option:hover { background:#edf9f3; }
     .branch-filter-option input[type="checkbox"] { flex:0 0 16px; width:16px; height:16px; min-width:16px; min-height:16px; max-width:16px; margin:0; padding:0; accent-color:#007c59; cursor:pointer; }
-    .branch-filter-option.all { font-weight:700; border-bottom:1px solid var(--line); }
+    .branch-filter-option.all { position:sticky; top:0; z-index:1; border-radius:0; background:#fff; font-weight:700; border-bottom:1px solid var(--line); }
     .branch-selection { flex:1 1 380px; min-width:0; }
     .branch-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
     .branch-chip { display:inline-flex; max-width:100%; overflow-wrap:anywhere; gap:6px; align-items:center; padding:6px 8px; border:1px solid #d4e6de; border-radius:5px; background:#f8fcfa; font-size:11px; font-weight:600; }
@@ -558,6 +558,7 @@
 
     .drawer[hidden], .drawer-overlay[hidden] { display: none; }
     #branchDrawerList { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    #branchDetailsDrawer .branch-activity-row, #branchDetailsDrawer .branch-activity-help, #branchDetailsDrawer .drawer-sub, #branchDetailsDrawer .branch-chip-status, #branchDetailsDrawer .branch-activity-empty { font-size: 12px; }
     .branch-drawer-values { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .drawer-hdr {
       padding: 18px 22px; border-bottom: 1px solid var(--line);
@@ -567,13 +568,9 @@
     .drawer-title { font-size: 15px; font-weight: 700; color: var(--ink); }
     .drawer-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .drawer-close {
-      width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 6px;
-      background: var(--panel); cursor: pointer; display: flex; align-items: center;
-      justify-content: center; font-size: 18px; color: var(--muted); transition: all 120ms;
-    }
-    .drawer-close:hover { color: var(--red); border-color: var(--red); }
-
+    .drawer-close { width:38px; height:38px; flex:0 0 38px; border:0; border-radius:50%; padding:0; color:#667085; background:transparent; cursor:pointer; display:inline-grid; place-items:center; }
+    .drawer-close:hover, .drawer-close:focus-visible { color:var(--green); background:var(--green-soft); outline:0; }
+    .drawer-close svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-width:1.8; }
     .drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
     .drawer-kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
     .drawer-kpi { background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; }
@@ -669,7 +666,8 @@
     .d-sup-val { min-width: 110px; text-align: right; }
     .drawer-log-scroll { overflow: auto; max-height: 360px; }
     .order-log-tbl { min-width: 470px; }
-    .kpi-card { display: grid; grid-template-columns: 56px minmax(0, 1fr) 64px; grid-template-rows: auto auto auto auto; align-content: start; column-gap: 9px; padding: 18px 16px; }
+    .kpi-card { display: grid; grid-template-columns: 56px minmax(0, 1fr) 80px; grid-template-rows: auto auto auto auto; align-content: start; column-gap: 9px; padding: 18px 16px; }
+    .kpi-row .kpi-card:nth-child(-n+2) { grid-template-columns: 56px minmax(0, 1fr) 96px; }
     .kpi-top-meta { display: contents; }
     .kpi-top-meta > div:not(.kpi-icon-wrap) { grid-column: 2 / 4; grid-row: 1; min-width: 0; min-height: var(--kpi-title-height, 0px); padding-right: 34px; }
     .kpi-icon-wrap { position: absolute; top: 18px; left: 16px; }
@@ -683,12 +681,13 @@
     .supplier-success-icon { width: 86px; height: 86px; max-width: none; object-fit: contain; flex-shrink: 0; }
     .kpi-icon-wrap.supplier-success { overflow: hidden; }
     .kpi-row .kpi-card:nth-child(4) .kpi-value { color: #047857; }
-    .kpi-row .kpi-card:nth-child(1) .kpi-delta, .kpi-row .kpi-card:nth-child(4) .kpi-delta { justify-self: start; padding: 2px 7px; border-radius: 99px; }
-    .kpi-row .kpi-card:nth-child(1) .kpi-delta.up, .kpi-row .kpi-card:nth-child(4) .kpi-delta.up { background: var(--green-soft) !important; color: var(--green); }
-    .kpi-row .kpi-card:nth-child(1) .kpi-delta.down, .kpi-row .kpi-card:nth-child(4) .kpi-delta.down { background: var(--red-soft) !important; color: var(--red); }
-    .kpi-row .kpi-card:nth-child(1) .kpi-delta.warn, .kpi-row .kpi-card:nth-child(4) .kpi-delta.warn { background: var(--amber-soft) !important; color: var(--amber); }
-    .kpi-sparkline { position: static; grid-column: 3; grid-row: 1 / 5; justify-self: center; align-self: center; width: min(100%, 64px); height: 30px; overflow: visible; }
+    .kpi-row .kpi-card .kpi-delta { justify-self: start; padding: 2px 7px; border-radius: 99px; }
+    .kpi-row .kpi-card .kpi-delta.up { background: var(--green-soft) !important; color: var(--green); }
+    .kpi-row .kpi-card .kpi-delta.down { background: var(--red-soft) !important; color: var(--red); }
+    .kpi-row .kpi-card .kpi-delta.warn { background: var(--amber-soft) !important; color: var(--amber); }
+    .kpi-sparkline { position: static; grid-column: 3; grid-row: 1 / 5; justify-self: start; align-self: center; width: min(100%, 64px); height: 30px; overflow: visible; }
     .fin-strip { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .fin-card { min-height: 90px; }
     .fin-card.fc-yoy { grid-column: auto; }
     .chart-tooltip { position: absolute; z-index: 2; padding: 7px 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; box-shadow: 0 5px 15px rgba(23,33,47,.15); color: var(--ink); font-size: 12px; pointer-events: none; }
     .charts-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
@@ -860,9 +859,9 @@
 
     <!-- KPI 3: Active Branches -->
     <div class="kpi-card c-amber branch-activity-card">
-      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="activity" aria-label="Show branch status" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="activity" aria-label="Show branch activity" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
       <div class="kpi-top-meta">
-        <div><span class="kpi-label">Branch Status</span></div>
+        <div><span class="kpi-label">Branch Activity</span></div>
         <div class="kpi-icon-wrap amber">
           <img class="uploaded-kpi-icon" src="icon/branches-with-orders-icon.svg" alt="" />
         </div>
@@ -956,7 +955,7 @@
   <div class="fin-section-wrap">
     <div class="fin-hdr">
       <div class="fin-hdr-title">
-        <span>Financial Overview</span><span class="financial-branch-scope">All branches · purchasing spend and order line items</span>
+        <span>Financial Overview</span><span class="financial-branch-scope">Group-wide spend and order activity</span>
       </div>
     </div>
     <div class="fin-strip">
@@ -1008,7 +1007,7 @@
 </main>
 <div class="drawer-overlay" id="branchDrawerOverlay" hidden></div>
 <aside class="drawer" id="branchDetailsDrawer" role="dialog" aria-modal="true" aria-labelledby="branchDrawerTitle" hidden>
-  <div class="drawer-hdr"><div><div class="drawer-title" id="branchDrawerTitle">Branch Activity</div><div class="drawer-sub" id="branchDrawerPeriod"></div></div><button class="drawer-close" id="branchDrawerClose" type="button" aria-label="Close branch activity">×</button></div>
+  <div class="drawer-hdr"><div><div class="drawer-title" id="branchDrawerTitle">Branch Activity</div><div class="drawer-sub" id="branchDrawerPeriod"></div></div><button class="drawer-close" id="branchDrawerClose" type="button" aria-label="Close branch activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>
   <div class="drawer-body"><p class="branch-activity-help" id="branchDrawerHelp"></p><div id="branchDrawerList"></div></div>
 </aside>
 
@@ -1024,6 +1023,18 @@
     id: 'b' + i, name, account, initials: name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase(),
     pmr: '', orders: 0, spend: 0, topSupplier: '—', txRate: null, status: 'no-records', suppliers: [], orders_log: []
   }));
+  // Keep the profile and active-user dropdowns mutually exclusive on this dashboard.
+  document.addEventListener("click", event => {
+    if (event.target.closest(".profile-button")) {
+      const active = document.querySelector(".active-user-menu");
+      active?.classList.remove("is-open");
+      active?.querySelector(".active-user-button")?.setAttribute("aria-expanded", "false");
+    } else if (event.target.closest(".active-user-button")) {
+      const account = document.querySelector(".account-menu");
+      account?.classList.remove("is-open");
+      account?.querySelector(".profile-button")?.setAttribute("aria-expanded", "false");
+    }
+  }, true);
   /* ====== State Management ====== */
   let currentFilteredList = [...branches];
   let currentPage = 1;
