@@ -350,120 +350,7 @@
     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   window.exportDashboardPdf = function () {
-    try {
-      // A compact PDF writer using standard PDF fonts keeps this offline wireframe self-contained.
-      const pages = [];
-      let page = [], y = 750;
-      const clean = value => String(value).replace(/[–—]/g, "-").replace(/[‘’]/g, "'")
-        .replace(/[“”]/g, '"').replace(/[•·]/g, "|").replace(/[▲↗▼↘]/g, "")
-        .replace(/[^\x20-\x7e\xa3]/g, "?");
-      const literal = value => clean(value).replace(/([\\()])/g, "\\$1");
-      function nextPage() { if (page.length) pages.push(page); page = []; y = 750; }
-      function ensure(height) { if (y - height < 50) nextPage(); }
-      function draw(value, x, size, bold, color) {
-        page.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${color || "0.09 0.13 0.19"} rg 1 0 0 1 ${x} ${y} Tm (${literal(value)}) Tj ET`);
-      }
-      function line(value, options = {}) {
-        const size = options.size || 10, max = options.max || 95;
-        const words = clean(value).split(/\s+/), lines = []; let text = "";
-        words.forEach(word => { if (text && (text + " " + word).length > max) { lines.push(text); text = word; } else text += (text ? " " : "") + word; });
-        if (text) lines.push(text);
-        lines.forEach(item => { ensure(size + 6); draw(item, options.x || 42, size, options.bold, options.color); y -= size + 6; });
-      }
-      function section(title) { ensure(42); y -= 8; line(title, { size: 13, bold: true, color: "0.02 0.40 0.29" }); }
-      function tableHeader() {
-        ensure(34);
-        page.push(`0.85 0.96 0.90 rg 42 ${y - 5} 528 17 re f`);
-        [["Branch", 46], ["Orders", 233], ["Spend", 285], ["Supplier", 360], ["Success", 438], ["Status", 502]].forEach(([text, x]) => draw(text, x, 9, true, "0.02 0.40 0.29"));
-        y -= 19;
-      }
-      const range = rangeFor(selectedPeriod);
-      line("CASCADE PLUS", { size: 12, bold: true, color: "0.02 0.40 0.29" });
-      line("Dashboard Performance Report", { size: 20, bold: true });
-      line("Generated: " + new Date().toLocaleString("en-GB"), { size: 9 });
-      line(`Reporting period: ${selectedPeriod.toUpperCase()} | ${dayKey(range.start)} to ${dayKey(range.end)}`, { size: 9 });
-      section("Group Performance Summary");
-      document.querySelectorAll(".kpi-row .kpi-card").forEach(card => {
-        line(card.querySelector(".kpi-label").textContent + ": " + card.querySelector(".kpi-value").textContent, { bold: true });
-        line(card.querySelector(".kpi-sub").textContent + " | " + card.querySelector(".kpi-delta").textContent, { size: 9, color: "0.35 0.40 0.44" });
-      });
-      section(`Branch Performance - ${currentFilteredList.length} branches`);
-      tableHeader();
-      const status = { active: "Orders recorded", "no-records": "No records" };
-      currentFilteredList.forEach(row => {
-        if (y - 18 < 50) { nextPage(); tableHeader(); }
-        [[row.name, 46],
-          [row.orders, 233], [formatMoney(row.spend), 285], [row.topSupplier, 360],
-          [row.txRate !== null ? row.txRate.toFixed(1) + "%" : "N/A", 438], [status[row.status], 502]]
-          .forEach(([value, x]) => draw(value, x, 8.5));
-        y -= 16;
-      });
-      if (!currentFilteredList.length) line("No branches match the current filter.");
-      section("Financial Overview");
-      document.querySelectorAll(".fin-strip .fin-card").forEach(card => {
-        ensure(55);
-        line(card.querySelector(".fin-badge-tag").textContent + " | " + card.querySelector(".fin-title").textContent + ": " + card.querySelector(".fin-value").textContent, { bold: true });
-        line(card.querySelector(".fin-explanation").textContent + " " + card.querySelector(".fin-compare").textContent + " | " + card.querySelector(".fin-badge").textContent, { size: 9 });
-      });
-      line("Charts reflect selected branches; Financial Overview shows all branches.", { size: 9 });
-      section("Group Spend & Profit Trend");
-      line(document.getElementById("trendChartTitle").textContent, { bold: true });
-      line(document.getElementById("trendChartSub").textContent, { size: 9 });
-      line("Displayed trend: " + chartSummary, { size: 9 });
-      line("Legend: " + document.getElementById("legendCurr").textContent + " | " + document.getElementById("legendPrev").textContent, { size: 9 });
-      section(document.getElementById("supplierCardTitle").textContent);
-      line(document.getElementById("supplierCardSub").textContent, { size: 9 });
-      if (supplierMode === "profit" && supplierProfitChartData.length) {
-        const amounts = supplierProfitChartData.flatMap(item => item.profitAvailable ? [item.spend / 100, item.profit / 100] : [item.spend / 100]);
-        const low = Math.min(0, ...amounts), high = Math.max(0, ...amounts);
-        const span = high - low || 1, left = 215, width = 220;
-        const position = value => left + (value - low) * width / span;
-        line("Supplier Spend and Profit | Profit Margin", { size: 9, bold: true });
-        supplierProfitChartData.forEach(item => {
-          ensure(32);
-          draw(item.name, 42, 8.5);
-          const zero = position(0), spendEnd = position(item.spend / 100);
-          page.push(`0.02 0.47 0.34 rg ${Math.min(zero, spendEnd).toFixed(2)} ${(y - 2).toFixed(2)} ${Math.abs(spendEnd - zero).toFixed(2)} 7 re f`);
-          draw(formatMoney(item.spend / 100), 445, 8);
-          y -= 11;
-          if (item.profitAvailable) {
-            const profitEnd = position(item.profit / 100);
-            page.push(`0.26 0.49 0.84 rg ${Math.min(zero, profitEnd).toFixed(2)} ${(y - 2).toFixed(2)} ${Math.abs(profitEnd - zero).toFixed(2)} 7 re f`);
-          }
-          draw((item.profitAvailable ? formatMoney(item.profit / 100) : "N/A") + " | " + (item.margin === null ? "N/A" : item.margin.toFixed(1) + "%"), 445, 8);
-          y -= 18;
-        });
-        line(`${formatMoney(low)} to ${formatMoney(high)}`, { x: left, size: 8 });
-      } else {
-        document.querySelectorAll("#supplierBarsContainer .sup-bar-row").forEach(row =>
-          line(row.querySelector(".sup-bar-name").textContent + ": " + row.querySelector(".sup-bar-val").textContent, { size: 9 }));
-      }
-      if (page.length) pages.push(page);
-      const objects = [null, "<< /Type /Catalog /Pages 2 0 R >>", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
-      const kids = [];
-      pages.forEach((commands, index) => {
-        const pageId = 5 + index * 2, streamId = pageId + 1; kids.push(pageId + " 0 R");
-        commands.push(`BT /F1 8 Tf 0.42 0.47 0.52 rg 1 0 0 1 42 26 Tm (Cascade Plus) Tj ET`);
-        commands.push(`BT /F1 8 Tf 0.42 0.47 0.52 rg 1 0 0 1 500 26 Tm (Page ${index + 1} of ${pages.length}) Tj ET`);
-        const stream = commands.join("\n") + "\n";
-        objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${streamId} 0 R >>`;
-        objects[streamId] = `<< /Length ${stream.length} >>\nstream\n${stream}endstream`;
-      });
-      objects[2] = `<< /Type /Pages /Count ${pages.length} /Kids [${kids.join(" ")}] >>`;
-      let pdf = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", offsets = [0];
-      for (let i = 1; i < objects.length; i++) { offsets[i] = pdf.length; pdf += `${i} 0 obj\n${objects[i]}\nendobj\n`; }
-      const xref = pdf.length;
-      pdf += `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
-      for (let i = 1; i < objects.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-      pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-      const bytes = Uint8Array.from(pdf, char => char.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-      const link = document.createElement("a"); link.href = url; link.download = `Cascade_Dashboard_Report_${dayKey(new Date())}.pdf`;
-      document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) {
-      console.error("PDF export failed", error);
-      showToast("Unable to generate the PDF. Please try again.");
-    }
+    window.print();
   };
   function selectPeriod(period) {
     selectedPeriod = period;
@@ -480,17 +367,21 @@
     renderSuppliers();
   }
   function selectedRows(rows) { return rows.filter(row => selectedBranches.has(row.id)); }
+  function branchIdentity(row) {
+    const headTag = row.account === "B9726" ? '<span class="branch-head-tag" aria-label="Head Office">Head</span>' : "";
+    return `<span class="branch-identity"><span>${escapeHtml(row.name)}</span>${headTag}</span>`;
+  }
   function renderBranchControls() {
     const all = demoSnapshot(selectedPeriod), rows = selectedRows(all), options = document.getElementById("branchFilterOptions");
     const complete = selectedBranches.size === branches.length;
     document.getElementById("branchFilterText").textContent = complete ? "All branches" : rows.length ? `${rows.length} branch${rows.length === 1 ? "" : "es"} selected` : "No branches selected";
-    options.innerHTML = `<label class="branch-filter-option all"><input type="checkbox" id="branchSelectAll" ${complete ? "checked" : ""}>All branches</label>` + all.map(row => `<label class="branch-filter-option"><input type="checkbox" data-select-branch="${escapeHtml(row.id)}" ${selectedBranches.has(row.id) ? "checked" : ""}>${escapeHtml(row.name)}</label>`).join("");
+    options.innerHTML = `<label class="branch-filter-option all"><input type="checkbox" id="branchSelectAll" ${complete ? "checked" : ""}>All branches</label>` + all.map(row => `<label class="branch-filter-option"><input type="checkbox" data-select-branch="${escapeHtml(row.id)}" ${selectedBranches.has(row.id) ? "checked" : ""}>${branchIdentity(row)}</label>`).join("");
     const selectAll = document.getElementById("branchSelectAll");
     selectAll.indeterminate = selectedBranches.size > 0 && !complete;
     selectAll.addEventListener("change", () => { selectedBranches.clear(); if (selectAll.checked) branches.forEach(branch => selectedBranches.add(branch.id)); refreshBranchSelection(); });
     options.querySelectorAll("[data-select-branch]").forEach(box => box.addEventListener("change", () => { if (box.checked) selectedBranches.add(box.dataset.selectBranch); else selectedBranches.delete(box.dataset.selectBranch); refreshBranchSelection(); }));
     const chips = document.getElementById("branchChips"), displayRows = rows.slice(0, 4);
-    chips.innerHTML = rows.length ? displayRows.map(row => `<span class="branch-chip"><span class="branch-chip-name">${escapeHtml(row.name)}</span><span class="branch-chip-status ${row.orders ? "" : "inactive"}">${row.orders ? "Active" : "Inactive"}</span></span>`).join("") + (rows.length > 4 ? '<button type="button" class="branch-more" id="branchMore" aria-haspopup="dialog" aria-controls="branchDetailsDrawer">View More</button>' : "") : '<span class="branch-activity-empty">Select a branch to view its figures.</span>';
+    chips.innerHTML = rows.length ? displayRows.map(row => `<span class="branch-chip">${branchIdentity(row)}<span class="branch-chip-status ${row.orders ? "" : "inactive"}">${row.orders ? "Active" : "Inactive"}</span></span>`).join("") + (rows.length > 4 ? '<button type="button" class="branch-more" id="branchMore" aria-haspopup="dialog" aria-controls="branchDetailsDrawer">View More</button>' : "") : '<span class="branch-activity-empty">Select a branch to view its figures.</span>';
     const more = document.getElementById("branchMore"); if (more) more.addEventListener("click", () => openBranchDrawer(more));
     const titles = { activity: "Branch Activity", savings: "Group Savings by Branch", orders: "Orders Placed by Branch", success: "Supplier Order Success Rate by Branch" };
     const help = { activity: "Active means the branch placed at least one order in the selected period.", savings: "Savings for each selected branch.", orders: "Orders placed by each selected branch.", success: "Based on supplier responses for eligible order lines." };
@@ -503,7 +394,7 @@
       else if (drawerType === "orders") value = `<strong>${row.orders.toLocaleString("en-GB")} ${row.orders === 1 ? "order" : "orders"}</strong>`;
       else if (drawerType === "success") value = `<strong>${row.txRate === null ? "Unavailable" : row.txRate.toFixed(1) + "%"}</strong>`;
       else value = `<span class="branch-chip-status ${row.orders ? "" : "inactive"}">${row.orders ? "Active" : "Inactive"}</span>`;
-      return `<div class="branch-activity-row"><span>${escapeHtml(row.name)}</span>${value}</div>`;
+      return `<div class="branch-activity-row">${branchIdentity(row)}${value}</div>`;
     }).join("") : '<div class="branch-activity-empty">No branches selected.</div>';
   }
   function refreshBranchSelection() {
